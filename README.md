@@ -114,6 +114,47 @@ python3 setup_environment.py display  # embed WebUI (Colab)
 python3 setup_environment.py stop     # stop all background services
 ```
 
+## Compliance with Colab's rules
+
+These scripts are designed around the official **Google Colab FAQ** and
+**Additional Terms of Service** (last modified 2026-08-13):
+
+- https://research.google.com/colaboratory/faq.html
+- https://research.google.com/colaboratory/tos_v6.html
+
+Disallowed in **all** managed Colab runtimes: file hosting / media serving /
+web services unrelated to interactive compute, torrents and P2P, connecting to
+remote proxies, crypto mining, denial-of-service, password cracking, multiple
+accounts to bypass limits, deepfakes, and containerization to evade anti-abuse.
+
+Additionally disallowed in the **free of charge** tier (no positive compute
+unit balance): remote control such as SSH shells or remote desktops, bypassing
+the notebook UI to interact primarily via a web UI, chess training, and
+distributed computing workers.
+
+How this repo maps to those rules:
+
+| Item in this repo | Status |
+|---|---|
+| apt, pip, Node, Go, Rust, cloud CLIs | allowed — interactive compute |
+| `openssh-client` (client only, no `sshd`) | allowed |
+| `docker-ce-cli` (no daemon, no containers) | allowed |
+| `display_webui()` embedding WebUI in an iframe | **avoid on free tier** — web UI instead of notebook UI |
+| ngrok / cloudflared tunnel | keep private + `WEBUI_AUTH=1`; a shared public URL becomes a web service |
+| Tor, proxies, hashcat, john | not installed by this repo |
+
+Recommendation: on the free tier, talk to Ollama from the notebook instead of
+using the WebUI iframe:
+
+```python
+!curl -s http://127.0.0.1:11434/api/generate \
+    -d '{"model":"llama3.2:1b","prompt":"hello"}'
+```
+
+Google does not publish exact resource limits: the free tier has a maximum VM
+lifetime of about 12 hours, idle timeouts, fluctuating GPU availability, and
+Google Drive mount quotas (avoid more than ~10,000 items in the Drive root).
+
 ## Files
 
 - `install_all_tools.py` — universal toolkit installer (all categories)
