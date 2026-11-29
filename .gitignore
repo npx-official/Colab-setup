@@ -1,0 +1,6 @@
+.venv/
+.tools-venv/
+logs/
+__pycache__/
+*.pyc
+*.deb
